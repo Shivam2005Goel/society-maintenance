@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { Home, ClipboardList, Bell, LogOut, LayoutDashboard, CalendarDays } from "lucide-react";
+import { Home, ClipboardList, Bell, LogOut, LayoutDashboard, CalendarDays, Shield, BarChart3 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Navbar() {
   const { data: session } = useSession();
@@ -25,16 +26,22 @@ export function Navbar() {
           <div className="flex items-center gap-4">
             {session ? (
               <>
-                <Link href={session.user.role === "ADMIN" ? "/admin" : "/resident"} className="text-slate-600 hover:text-slate-900 flex items-center gap-1 text-sm font-medium transition-colors">
+                <Link href={session.user.role === "ADMIN" ? "/admin" : "/resident"} className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 text-sm font-medium transition-colors">
                   <LayoutDashboard className="h-4 w-4" /> Dashboard
                 </Link>
-                <Link href={session.user.role === "ADMIN" ? "/admin/amenities" : "/resident/amenities"} className="text-slate-600 hover:text-slate-900 flex items-center gap-1 text-sm font-medium transition-colors">
+                <Link href={session.user.role === "ADMIN" ? "/admin/amenities" : "/resident/amenities"} className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 text-sm font-medium transition-colors">
                   <CalendarDays className="h-4 w-4" /> Amenities
                 </Link>
-                <Link href={session.user.role === "ADMIN" ? "/admin/dues" : "/resident/dues"} className="text-slate-600 hover:text-slate-900 flex items-center gap-1 text-sm font-medium transition-colors">
+                <Link href={session.user.role === "ADMIN" ? "/admin/dues" : "/resident/dues"} className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 text-sm font-medium transition-colors">
                   <ClipboardList className="h-4 w-4" /> Dues
                 </Link>
-                <Link href="/notices" className="text-slate-600 hover:text-slate-900 flex items-center gap-1 text-sm font-medium transition-colors">
+                <Link href={session.user.role === "ADMIN" ? "/admin/visitors" : "/resident/visitors"} className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 text-sm font-medium transition-colors">
+                  <Shield className="h-4 w-4" /> Visitors
+                </Link>
+                <Link href={session.user.role === "ADMIN" ? "/admin/polls" : "/resident/polls"} className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 text-sm font-medium transition-colors">
+                  <BarChart3 className="h-4 w-4" /> Polls
+                </Link>
+                <Link href="/notices" className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 text-sm font-medium transition-colors">
                   <Bell className="h-4 w-4" /> Notices
                 </Link>
                 <div className="h-6 w-px bg-slate-300 mx-2"></div>
@@ -42,9 +49,10 @@ export function Navbar() {
                   <span className="text-sm text-slate-600 hidden sm:block">
                     {session.user.name}
                   </span>
+                  <ThemeToggle />
                   <button
-                    onClick={() => signOut({ callbackUrl: "/login" })}
-                    className="bg-white/50 hover:bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-md text-sm font-medium transition-all shadow-sm flex items-center gap-2"
+                    onClick={() => signOut()}
+                    className="bg-white/50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-700/50 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-md text-sm font-medium transition-all shadow-sm flex items-center gap-2"
                   >
                     <LogOut className="h-4 w-4" />
                     <span className="hidden sm:block">Logout</span>
@@ -53,7 +61,8 @@ export function Navbar() {
               </>
             ) : (
               <div className="flex items-center gap-4">
-                <Link href="/login" className="text-slate-600 hover:text-slate-900 text-sm font-medium transition-colors">
+                <ThemeToggle />
+                <Link href="/login" className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 text-sm font-medium transition-colors">
                   Login
                 </Link>
                 <Link href="/register" className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors shadow-sm shadow-blue-900/20">

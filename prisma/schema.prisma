@@ -19,6 +19,8 @@ model User {
   complaints Complaint[]
   bookings   Booking[]
   dues       Dues[]
+  visitors   Visitor[]
+  pollVotes  PollVote[]
 }
 
 model Amenity {
@@ -92,4 +94,54 @@ model Notice {
   content     String
   isImportant Boolean  @default(false)
   createdAt   DateTime @default(now())
+}
+
+
+model Visitor {
+  id             String    @id @default(uuid())
+  name           String
+  phone          String
+  purpose        String
+  vehicleNumber  String?
+  expectedArrival DateTime?
+  status         String    @default("PENDING") // PENDING, APPROVED, REJECTED, ENTERED, LEFT
+  entryTime      DateTime?
+  exitTime       DateTime?
+  userId         String
+  createdAt      DateTime  @default(now())
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Poll {
+  id          String       @id @default(uuid())
+  question    String
+  status      String       @default("ACTIVE") // ACTIVE, CLOSED
+  createdAt   DateTime     @default(now())
+
+  options     PollOption[]
+  votes       PollVote[]
+}
+
+model PollOption {
+  id          String     @id @default(uuid())
+  pollId      String
+  text        String
+
+  poll        Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes       PollVote[]
+}
+
+model PollVote {
+  id          String     @id @default(uuid())
+  pollId      String
+  optionId    String
+  userId      String
+  createdAt   DateTime   @default(now())
+
+  poll        Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option      PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId])
 }
