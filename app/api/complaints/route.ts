@@ -96,16 +96,34 @@ export async function POST(req: Request) {
       const buffer = Buffer.from(bytes);
       const ext = path.extname(photo.name);
       const filename = `${uuidv4()}${ext}`;
-      const uploadDir = path.join(process.cwd(), "public/uploads");
       
-      // Ensure dir exists
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      
+      if (!supabaseUrl || !supabaseKey) {
+         return NextResponse.json({ error: "Storage not configured properly." }, { status: 500 });
       }
-      
-      const filePath = path.join(uploadDir, filename);
-      fs.writeFileSync(filePath, buffer);
-      photoUrl = `/uploads/${filename}`;
+
+      const { createClient } = require("@supabase/supabase-js");
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const { data, error } = await supabase.storage
+        .from("complaints")
+        .upload(filename, buffer, {
+          contentType: photo.type || "image/jpeg",
+          upsert: false
+        });
+
+      if (error) {
+        console.error("Supabase upload error:", error);
+        return NextResponse.json({ error: "Failed to upload photo" }, { status: 500 });
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from("complaints")
+        .getPublicUrl(filename);
+        
+      photoUrl = publicUrlData.publicUrl;
     }
 
     const complaint = await prisma.complaint.create({
