@@ -1,20 +1,40 @@
-# Society Maintenance Tracker
+# Premium Society Management System
 
-A comprehensive Next.js application for apartment societies to manage, track, and resolve maintenance complaints efficiently. Features role-based access for Admins and Residents, automated email notifications, a global notice board, and dynamic overdue detection.
+A comprehensive, highly attractive Next.js application designed for modern apartment societies. Built with a focus on stunning **glassmorphism UI**, seamless **Light/Dark modes**, and robust functionality, this system allows societies to manage everything from maintenance complaints to gate security and community polls efficiently.
 
-## Tech Stack
-- **Framework:** Next.js (App Router)
+## 🚀 Features
+
+### Core Modules
+1. **Maintenance Complaints & Tracking**
+   - **Residents:** Raise complaints with photo uploads and track their status history.
+   - **Admins:** Update statuses (Open, In-Progress, Resolved), set priority, and add notes. Overdue issues are automatically flagged.
+2. **Gate Security (Visitor Management)**
+   - **Residents:** Pre-approve expected guests, deliveries, and maintenance workers with expected arrival times.
+   - **Admins/Security:** View pending visitors, approve walk-ins, and log exact entry and exit times at the gate.
+3. **Community Polls & Surveys**
+   - **Admins:** Gather resident consensus by creating polls with multiple options.
+   - **Residents:** Cast votes and view beautifully animated, live progress bars showing voting percentages.
+4. **Amenities Booking**
+   - Book clubhouse, gym, and swimming pool slots. Prevents double-booking overlaps dynamically.
+5. **Dues & Payments Tracking**
+   - **Admins:** Generate maintenance bills with due dates.
+   - **Residents:** View pending dues and mark payments (with beautiful confetti animations upon clearing dues).
+6. **Notice Board & Email Broadcasting**
+   - **Admins:** Post notices. If marked "Important," the system automatically broadcasts an email to all registered residents.
+
+### UI & Aesthetics
+- **Premium Glassmorphism:** Features translucent panels (`backdrop-blur-xl`), soft shadows, and clean borders across the entire app.
+- **Dynamic Theming:** Seamless Light/Dark mode toggling using `next-themes`. In dark mode, the app uses a deep slate background with subtle, ambient mesh gradients for a highly polished look.
+- **Micro-Animations:** Powered by `framer-motion` for smooth page transitions and interactive hover scaling on cards.
+
+## 🛠 Tech Stack
+- **Framework:** Next.js 15 (App Router)
+- **Styling:** Tailwind CSS v4, Framer Motion, Lucide React
 - **Database:** SQLite via Prisma ORM
 - **Authentication:** NextAuth.js (Credentials Provider)
-- **Styling:** Tailwind CSS
-- **Icons & Charts:** Lucide React, Recharts
-- **Emails:** Nodemailer (with Ethereal fallback for local dev)
+- **Emails:** Nodemailer (with Ethereal fallback for zero-config local testing)
 
-## Prerequisites
-- Node.js (v18+)
-- npm
-
-## Local Setup Instructions
+## 📦 Local Setup Instructions
 
 1. **Install Dependencies**
    ```bash
@@ -40,43 +60,12 @@ A comprehensive Next.js application for apartment societies to manage, track, an
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Testing & Roles
-- **Registration Logic:** For testing purposes, the **first user** who registers is automatically assigned the `ADMIN` role. All subsequent registrations will be assigned the `RESIDENT` role.
-- **Emails:** By default, the app uses Ethereal Email (a mock SMTP service). When an email is sent (e.g., status update or important notice), check your terminal/console for a preview URL to view the email in your browser.
+## 🔑 Testing & Roles
+- **Registration Logic:** For easy testing, the **first user** who registers is automatically assigned the `ADMIN` role. All subsequent registrations will be assigned the `RESIDENT` role.
+- **Emails:** By default, the app uses Ethereal Email (a mock SMTP service). When an email is sent, check your terminal/console for a preview URL to view the email in your browser.
 
-## Deployment
-While this project uses a local SQLite database and local file uploads for zero-configuration testing, to deploy it to a production environment (like Vercel or Render):
-1. Swap SQLite for a PostgreSQL database (update `provider = "postgresql"` in `schema.prisma`).
-2. Swap local file uploads for a cloud storage provider (like AWS S3 or Cloudinary) in `app/api/complaints/route.ts`.
-3. Provide real SMTP credentials in your environment variables.
-
----
-
-## API Documentation
-
-### Authentication (`/api/auth/[...nextauth]`)
-Handled natively by NextAuth.js. 
-- **POST** `/api/register`: Creates a new user. Expects JSON `{ name, email, password }`.
-
-### Complaints (`/api/complaints`)
-- **GET** `/api/complaints`
-  - *Residents:* Returns their own complaints.
-  - *Admins:* Returns all complaints. Auto-flags overdue issues based on `OVERDUE_DAYS_THRESHOLD`.
-  - *Query Params:* `?status=OPEN&category=Plumbing&sort=desc`
-- **POST** `/api/complaints`
-  - *Residents only:* Creates a new complaint.
-  - *Payload:* `multipart/form-data` with `title`, `description`, `category`, and an optional `photo` (File).
-
-### Complaint Details (`/api/complaints/[id]`)
-- **GET** `/api/complaints/[id]`
-  - Returns specific complaint details and its full status history timeline.
-- **PATCH** `/api/complaints/[id]`
-  - *Admins only:* Updates a complaint.
-  - *Payload:* JSON `{ status, priority, note }`. Triggers an email notification to the resident if the status changes.
-
-### Notices (`/api/notices`)
-- **GET** `/api/notices`
-  - Returns all notices. Important notices are pinned to the top.
-- **POST** `/api/notices`
-  - *Admins only:* Creates a notice.
-  - *Payload:* JSON `{ title, content, isImportant }`. If `isImportant` is true, broadcasts an email to all residents.
+## 🌐 Deployment
+While this project uses a local SQLite database and local file uploads for rapid testing, deploying it to production requires:
+1. Swapping SQLite for PostgreSQL (update `provider = "postgresql"` in `schema.prisma`).
+2. Integrating a cloud storage provider (like AWS S3) in `app/api/complaints/route.ts` instead of writing to the local `/public/uploads` directory.
+3. Adding real SMTP credentials in your environment variables.
