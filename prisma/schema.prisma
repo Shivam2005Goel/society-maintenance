@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String      @id @default(uuid())
+  name       String
+  email      String      @unique
+  password   String
+  role       String      @default("RESIDENT") // ADMIN or RESIDENT
+  createdAt  DateTime    @default(now())
+
+  // Relations
+  complaints Complaint[]
+  bookings   Booking[]
+  dues       Dues[]
+}
+
+model Amenity {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  maxCapacity Int       @default(10)
+  isAvailable Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  
+  bookings    Booking[]
+}
+
+model Booking {
+  id          String   @id @default(uuid())
+  userId      String
+  amenityId   String
+  date        String   // YYYY-MM-DD format for easy querying
+  startTime   String   // HH:MM format
+  endTime     String   // HH:MM format
+  status      String   @default("CONFIRMED") // CONFIRMED, CANCELLED
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amenity     Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+}
+
+model Dues {
+  id          String    @id @default(uuid())
+  userId      String
+  title       String
+  amount      Float
+  dueDate     DateTime
+  status      String    @default("PENDING") // PENDING, PAID
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Complaint {
+  id          String            @id @default(uuid())
+  title       String
+  description String
+  category    String
+  photoUrl    String?
+  status      String            @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED
+  priority    String            @default("LOW") // LOW, MEDIUM, HIGH
+  isOverdue   Boolean           @default(false)
+  userId      String
+  user        User              @relation(fields: [userId], references: [id])
+  history     ComplaintHistory[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model ComplaintHistory {
+  id          String          @id @default(uuid())
+  complaintId String
+  complaint   Complaint       @relation(fields: [complaintId], references: [id])
+  status      String
+  note        String?
+  actorId     String          // The ID of the admin/user making the change
+  actorName   String
+  createdAt   DateTime        @default(now())
+}
+
+model Notice {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  isImportant Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
